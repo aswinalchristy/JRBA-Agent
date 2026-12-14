@@ -208,7 +208,6 @@ def test_redact_phone_inside_text():
 def test_redact_phone_without_mobile_number():
     assert agent_utils.redact_phone("Call 044-2345678") == "Call 044-2345678"
 
-
 def test_save_trace_creates_file(tmp_path):
     llm = ScriptedLLM([])
     agent = Agent(llm, None)
@@ -218,16 +217,17 @@ def test_save_trace_creates_file(tmp_path):
     agent.save_trace(str(trace_file))
 
     assert trace_file.exists()
-    
-def test_agent_main_without_questions(monkeypatch, capsys):
+
+def test_agent_main_rejects_unknown_argument(monkeypatch):
     import sys
     import agent
 
-    monkeypatch.setattr(sys, "argv", ["agent.py"])
+    monkeypatch.setattr(
+        sys, "argv",
+        ["agent.py", "--not-a-real-option"]
+    )
 
-    result = agent.main()
+    with pytest.raises(SystemExit) as exc_info:
+        agent.main()
 
-    captured = capsys.readouterr()
-
-    assert result == 1
-    assert "usage:" in captured.err
+    assert exc_info.value.code == 2
