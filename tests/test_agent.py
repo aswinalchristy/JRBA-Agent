@@ -56,3 +56,15 @@ def test_parse_tool_call_without_json():
     result = agent_utils.parse_tool_call("There is no tool call here.")
 
     assert result is None
+
+def test_trim_history_keeps_system_and_recent_messages():
+    messages = [{"role": "system", "content": "S"}]
+
+    for i in range(1, 10):
+        messages.append({"role": "user", "content": f"m{i}"})
+
+    result = agent_utils.trim_history(messages, max_messages=4)
+
+    contents = [message["content"] for message in result]
+
+    assert contents == ["S", "m7", "m8", "m9"]
