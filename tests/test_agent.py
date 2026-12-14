@@ -177,3 +177,33 @@ def test_is_repeated_call_different_tool_names():
     }
 
     assert agent_utils.is_repeated_call(previous, current) is False
+
+
+def test_estimate_tokens_empty_text():
+    assert agent_utils.estimate_tokens("") == 0
+
+
+def test_estimate_tokens_four_characters():
+    assert agent_utils.estimate_tokens("abcd") == 1
+
+
+def test_estimate_tokens_five_characters():
+    assert agent_utils.estimate_tokens("abcde") == 2
+
+
+def test_estimate_tokens_long_text():
+    assert agent_utils.estimate_tokens("Where is my order KTS1013?") == 7
+    
+def test_redact_phone_mobile_number():
+    assert agent_utils.redact_phone("9876543210") == "XXXXXX3210"
+
+
+def test_redact_phone_inside_text():
+    result = agent_utils.redact_phone(
+        "Call 9876543210 or 044-2345678"
+    )
+    assert result == "Call XXXXXX3210 or 044-2345678"
+
+
+def test_redact_phone_without_mobile_number():
+    assert agent_utils.redact_phone("Call 044-2345678") == "Call 044-2345678"
