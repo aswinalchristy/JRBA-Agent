@@ -4,17 +4,22 @@ import json
 import re
 
 
+
 def parse_tool_call(text):
-    """Read a tool call that a model wrote as text, for example:
-    Action: {"name": "get_order", "arguments": {"order_id": "KTS1004"}}
-    (it may be inside ```json fences).
-    Return (name, arguments), or None if the text has no JSON object."""
     start = text.find("{")
-    end = text.find("}")
-    if start == -1 or end == -1:
+
+    if start == -1:
         return None
-    data = json.loads(text[start:end + 1])
-    return data["name"], data.get("arguments", {})
+
+    try:
+        decoder = json.JSONDecoder()
+        data, end = decoder.raw_decode(text[start:])
+
+        return data["name"], data["arguments"]
+
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+
 
 
 def trim_history(messages, max_messages):
