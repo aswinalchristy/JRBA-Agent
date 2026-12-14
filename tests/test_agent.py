@@ -134,3 +134,46 @@ def test_should_not_stop_before_max_steps():
     }
 
     assert agent_utils.should_stop(5, 6, response) is False
+
+
+
+def test_is_repeated_call_same_name_and_arguments():
+    previous = {
+        "name": "get_order",
+        "arguments": {"order_id": "KTS1004"}
+    }
+
+    current = {
+        "name": "get_order",
+        "arguments": {"order_id": "KTS1004"}
+    }
+
+    assert agent_utils.is_repeated_call(previous, current) is True
+
+
+def test_is_repeated_call_different_arguments():
+    previous = {
+        "name": "get_order",
+        "arguments": {"order_id": "KTS1004"}
+    }
+
+    current = {
+        "name": "get_order",
+        "arguments": {"order_id": "KTS1013"}
+    }
+
+    assert agent_utils.is_repeated_call(previous, current) is False
+
+
+def test_is_repeated_call_different_tool_names():
+    previous = {
+        "name": "get_order",
+        "arguments": {"order_id": "KTS1004"}
+    }
+
+    current = {
+        "name": "check_pincode",
+        "arguments": {"pincode": "641012"}
+    }
+
+    assert agent_utils.is_repeated_call(previous, current) is False
