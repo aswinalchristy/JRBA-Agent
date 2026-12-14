@@ -207,3 +207,27 @@ def test_redact_phone_inside_text():
 
 def test_redact_phone_without_mobile_number():
     assert agent_utils.redact_phone("Call 044-2345678") == "Call 044-2345678"
+
+
+def test_save_trace_creates_file(tmp_path):
+    llm = ScriptedLLM([])
+    agent = Agent(llm, None)
+
+    trace_file = tmp_path / "trace.jsonl"
+
+    agent.save_trace(str(trace_file))
+
+    assert trace_file.exists()
+    
+def test_agent_main_without_questions(monkeypatch, capsys):
+    import sys
+    import agent
+
+    monkeypatch.setattr(sys, "argv", ["agent.py"])
+
+    result = agent.main()
+
+    captured = capsys.readouterr()
+
+    assert result == 1
+    assert "usage:" in captured.err
